@@ -1,5 +1,5 @@
 // بيخلّي الأبلكيشن يتسطب ويفتح شاشة "مفيش نت" لو النت فاصل. مش بيخزّن أي بيانات من البرنامج.
-var CACHE = 'synoval-app-v2';
+var CACHE = 'synoval-app-v3';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {

@@ -81,9 +81,20 @@
     // البرنامج نفسه عنده شاشة افتتاحية، فبنسيبه ثانية يبدأ وبعدين نخفي دي بهدوء
     setTimeout(function () { sp.classList.add('hide'); }, 700);
   });
-  document.getElementById('retry').addEventListener('click', start);
-  window.addEventListener('online', function () { if (!loaded) start(); });
-  start();
+  // الآيفون والآيباد لما يتفتحوا من الأيقونة: بيوقّفوا أحياناً تحميل جوجل جوه الصفحة.
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var direct = isIOS && standalone;
+  // على الآيفون من الأيقونة: بنحاول الأول بالشكل الشيك (جوه الصفحة)، ولو جوجل مردتش في 8 ثواني بنفتح البرنامج مباشرة
+  function go() {
+    start();
+    if (!direct) return;
+    setTimeout(function () { if (!loaded && navigator.onLine) location.replace(APP_URL); }, 8000);
+  }
+  document.getElementById('retry').addEventListener('click', go);
+  window.addEventListener('online', function () { if (!loaded) go(); });
+  go();
 
   // الدخول (اسم الجلسة) بيتحفظ هنا عند الأبلكيشن، والبرنامج بيسأل عليه وهو بيفتح.
   // بنرد بس على البرنامج اللي جوه الأبلكيشن (صفحات Google Apps Script).
