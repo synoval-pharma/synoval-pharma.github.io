@@ -50,6 +50,16 @@
   <div id="slow">النت بطيء شوية… لو طوّل، <a id="openTab" href="#" target="_blank" rel="noopener">افتح البرنامج في المتصفح</a></div>
 </div>
 
+<div id="ios" class="cover" style="display:none">
+  <img src="icons/apple-touch-icon.png" alt="" style="width:120px;height:120px;border-radius:28px;box-shadow:0 10px 30px rgba(23,58,94,.15)">
+  <b style="font-size:22px">Synoval Pharma</b>
+  <small>united smart company</small>
+  <a id="enter" href="#" style="margin-top:10px;background:#173a5e;color:#fff;text-decoration:none;border-radius:12px;padding:13px 30px;font-size:17px;font-weight:700">ادخل على البرنامج ←</a>
+  <div style="margin-top:18px;background:#f3f6fa;border-radius:12px;padding:12px 16px;color:#4a5566;font-size:14px;line-height:1.8;max-width:320px">
+    عشان تسطّبه كأبلكيشن على الآيفون:<br>دوس <b>مشاركة ⬆️</b> تحت ← <b>إضافة إلى الشاشة الرئيسية</b>
+  </div>
+</div>
+
 <div id="off" class="cover">
   <div class="ic">📡</div>
   <b>مفيش اتصال بالإنترنت</b>
@@ -85,12 +95,19 @@
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-  var direct = isIOS && standalone;
-  // على الآيفون من الأيقونة: بنحاول الأول بالشكل الشيك (جوه الصفحة)، ولو جوجل مردتش في 8 ثواني بنفتح البرنامج مباشرة
+  var direct = standalone;
+  // الآيفون والآيباد: جوجل جوه الصفحة بتعلّق عليهم، فمبنستخدمهاش خالص هناك:
+  //  - من الأيقونة: بنفتح البرنامج مباشرة.
+  //  - من Safari: صفحة صغيرة باللوجو وزرار "ادخل" (وبكده الأيقونة كمان بتاخد اللوجو صح).
+  // اللاب والأندرويد: البرنامج جوه الصفحة، ولو جوجل اتأخرت 10 ثواني بنفتحه مباشرة.
+  document.getElementById('enter').href = APP_URL;
   function go() {
+    if (!navigator.onLine) { off.style.display = 'flex'; return; }
+    off.style.display = 'none';
+    if (isIOS && direct) { location.replace(APP_URL); return; }
+    if (isIOS) { sp.classList.add('hide'); document.getElementById('ios').style.display = 'flex'; return; }
     start();
-    if (!direct) return;
-    setTimeout(function () { if (!loaded && navigator.onLine) location.replace(APP_URL); }, 8000);
+    setTimeout(function () { if (!loaded && navigator.onLine) location.replace(APP_URL); }, 10000);
   }
   document.getElementById('retry').addEventListener('click', go);
   window.addEventListener('online', function () { if (!loaded) go(); });
