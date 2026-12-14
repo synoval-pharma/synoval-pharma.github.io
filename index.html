@@ -39,7 +39,8 @@
   وبتدّيه أيقونة واسم وشاشة افتتاحية عشان يتسطب على الموبايل واللاب زي أي أبلكيشن.
   البيانات كلها لسه في Google Sheets بتاع المصنع، والصفحة دي مش بتشيل أي بيانات.
 -->
-<iframe id="app" title="Synoval Pharma" allow="clipboard-read; clipboard-write; camera; fullscreen"></iframe>
+<!-- credentialless: البرنامج بيتفتح من غير حسابات جوجل اللي على المتصفح، عشان متطلعش رسالة "يتعذر فتح الملف" لما يكون فيه أكتر من حساب -->
+<iframe id="app" title="Synoval Pharma" credentialless allow="clipboard-read; clipboard-write; camera; fullscreen"></iframe>
 
 <div id="sp" class="cover">
   <img src="icons/apple-touch-icon.png" alt="">
@@ -83,6 +84,21 @@
   document.getElementById('retry').addEventListener('click', start);
   window.addEventListener('online', function () { if (!loaded) start(); });
   start();
+
+  // الدخول (اسم الجلسة) بيتحفظ هنا عند الأبلكيشن، والبرنامج بيسأل عليه وهو بيفتح.
+  // بنرد بس على البرنامج اللي جوه الأبلكيشن (صفحات Google Apps Script).
+  var TRUST = /\.googleusercontent\.com$/;
+  window.addEventListener('message', function (e) {
+    var host = ''; try { host = new URL(e.origin).hostname; } catch (x) {}
+    if (!TRUST.test(host) || e.source !== frame.contentWindow && !isChild(e.source)) return;
+    var d = e.data || {}, key = 'sv_' + String(d.k || '');
+    try {
+      if (d.sv === 'get') e.source.postMessage({ sv: 'val', id: d.id, v: localStorage.getItem(key) || sessionStorage.getItem(key) }, e.origin);
+      else if (d.sv === 'set') { localStorage.removeItem(key); sessionStorage.removeItem(key); (d.r ? localStorage : sessionStorage).setItem(key, String(d.v || '')); }
+      else if (d.sv === 'del') { localStorage.removeItem(key); sessionStorage.removeItem(key); }
+    } catch (x) {}
+  });
+  function isChild(w) { try { for (var p = w; p && p !== window; p = p.parent) { if (p === frame.contentWindow) return true; if (p === p.parent) break; } } catch (x) {} return false; }
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
